@@ -1,0 +1,32 @@
+# HireSense AI — local development stack
+#
+# Starts the PostgreSQL database. Later phases will add Redis,
+# the backend container, and the frontend container to this file.
+#
+# Usage:
+#   docker compose up -d       # start in background
+#   docker compose logs -f db  # tail database logs
+#   docker compose down        # stop (keeps data)
+#   docker compose down -v     # stop AND delete data (careful!)
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: hiresense-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hiresense
+      POSTGRES_PASSWORD: hiresense_dev_password
+      POSTGRES_DB: hiresense
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hiresense -d hiresense"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
