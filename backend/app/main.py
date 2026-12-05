@@ -85,3 +85,7 @@ async def db_health_check():
         value = result.scalar_one()
 
     return {"database": "ok", "check": value}
+
+@app.get("/version")
+def version():
+    return {"version": "0.1.0", "phase": 1, "name": "HireSense AI"}
