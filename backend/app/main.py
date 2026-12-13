@@ -16,7 +16,7 @@ from fastapi import FastAPI
 from sqlalchemy import text
 
 from app.core.db import async_session_factory, engine
-from app.routers import auth
+from app.routers import auth, companies, jobs
 
 
 @asynccontextmanager
@@ -35,6 +35,8 @@ app = FastAPI(
 
 # Routers
 app.include_router(auth.router)
+app.include_router(companies.router)
+app.include_router(jobs.router)
 
 
 @app.get("/health")

@@ -1,6 +1,15 @@
 """ORM models package."""
 
 from app.models.base import Base
+from app.models.company import Company
+from app.models.job import EmploymentType, Job
 from app.models.user import User, UserRole
 
-__all__ = ["Base", "User", "UserRole"]
+__all__ = [
+    "Base",
+    "Company",
+    "EmploymentType",
+    "Job",
+    "User",
+    "UserRole",
+]

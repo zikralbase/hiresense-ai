@@ -14,6 +14,7 @@ from datetime import datetime
 
 from sqlalchemy import DateTime, Enum, String, func
 from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import relationship
 
 from app.models.base import Base
 
@@ -58,6 +59,12 @@ class User(Base):
         server_default=func.now(),
         onupdate=func.now(),
         nullable=False,
+    )
+
+        # Relationship: a recruiter owns at most one company.
+    # uselist=False enforces the 1:1 in Python-land.
+    company = relationship(
+        "Company", back_populates="owner", uselist=False, cascade="all, delete-orphan"
     )
 
     def __repr__(self) -> str:

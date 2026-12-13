@@ -17,7 +17,7 @@ from app.models import Base
 # IMPORTANT: importing the models package registers every model
 # with Base.metadata. If you add a new model file, make sure it's
 # imported in app/models/__init__.py, or it won't get created.
-from app.models import user  # noqa: F401  (imported for side effect)
+import app.models  # noqa: F401  (imports ALL models for side effect)
 
 
 async def create_tables() -> None:

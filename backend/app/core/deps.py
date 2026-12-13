@@ -1,7 +1,7 @@
 """
 FastAPI dependencies for authentication and authorization.
 """
-
+from app.models.user import User, UserRole
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 import jwt
@@ -47,3 +47,24 @@ async def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
         raise credentials_exception
         
     return user
+
+async def get_current_recruiter(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """
+    Dependency that requires the current user to have the recruiter role.
+
+    Returns the User object if they are a recruiter.
+    Raises 403 Forbidden otherwise (including for valid candidates).
+
+    Usage:
+        @router.post("/jobs")
+        async def create_job(recruiter: User = Depends(get_current_recruiter)):
+            ...
+    """
+    if current_user.role != UserRole.RECRUITER:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only recruiters can perform this action",
+        )
+    return current_user
