@@ -1,3 +1,4 @@
+import JobDetail from "./pages/JobDetail";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./AuthContext";
 import ProtectedRoute from "./ProtectedRoute";
@@ -17,6 +18,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/jobs" element={<Jobs />} /> {/* 👈 Here is Jobs being used */}
+          <Route path="/jobs/:id" element={<JobDetail />} />
           <Route
             path="/dashboard"
             element={

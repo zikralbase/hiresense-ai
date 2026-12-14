@@ -17,6 +17,7 @@ from sqlalchemy import text
 
 from app.core.db import async_session_factory, engine
 from app.routers import auth, companies, jobs
+from app.routers import auth, companies, jobs, resumes
 
 
 @asynccontextmanager
@@ -45,6 +46,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(companies.router)
 app.include_router(jobs.router)
+app.include_router(resumes.router)
 
 
 @app.get("/health")

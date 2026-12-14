@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { API_BASE_URL } from "../api";
 
 interface Job {
@@ -47,9 +48,10 @@ export default function Jobs() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {jobs.map((job) => (
-            <div
+            <Link
+              to={`/jobs/${job.id}`}
               key={job.id}
-              className="bg-white p-6 rounded-xl shadow-md border border-gray-100 hover:shadow-lg transition"
+              className="block bg-white p-6 rounded-xl shadow-md border border-gray-100 hover:shadow-lg hover:border-blue-300 transition"
             >
               <h2 className="text-xl font-bold text-gray-800 mb-2">{job.title}</h2>
               <p className="text-gray-500 text-sm mb-3 capitalize">
@@ -67,7 +69,7 @@ export default function Jobs() {
                   </span>
                 )}
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       )}
