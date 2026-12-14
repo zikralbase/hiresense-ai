@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 
 export default function Dashboard() {
@@ -16,11 +17,22 @@ export default function Dashboard() {
           </button>
         </div>
         
-        <div className="bg-blue-50 p-6 rounded-lg border border-blue-200">
+        <div className="bg-blue-50 p-6 rounded-lg border border-blue-200 mb-6">
           <h2 className="text-xl font-semibold text-blue-800 mb-2">Welcome!</h2>
           <p className="text-blue-700">Email: {user?.email}</p>
           <p className="text-blue-700 capitalize">Role: {user?.role}</p>
         </div>
+
+        {/* NEW: Add a quick button to go to the Job Board */}
+        <div className="mt-6">
+          <Link
+            to="/jobs"
+            className="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition font-semibold"
+          >
+            Browse Jobs & Apply &rarr;
+          </Link>
+        </div>
+
       </div>
     </div>
   );
