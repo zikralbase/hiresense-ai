@@ -69,6 +69,7 @@ class Job(Base):
 
     # Relationship: back to the company.
     company = relationship("Company", back_populates="jobs")
+    resumes = relationship("Resume", back_populates="job", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         return f"<Job(id={self.id}, title={self.title!r}, company_id={self.company_id})>"

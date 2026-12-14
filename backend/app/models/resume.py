@@ -1,0 +1,48 @@
+"""
+Resume model.
+
+Links a candidate's uploaded PDF to a specific job application.
+"""
+
+from datetime import datetime
+
+from sqlalchemy import DateTime, ForeignKey, String, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.models.base import Base
+
+
+class Resume(Base):
+    __tablename__ = "resumes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    # The candidate who uploaded this resume
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+
+    # The job they applied to
+    job_id: Mapped[int] = mapped_column(
+        ForeignKey("jobs.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+
+    # Where the file is saved on the server (e.g., "uploads/1_abc123.pdf")
+    file_path: Mapped[str] = mapped_column(String(500), nullable=False)
+
+    # What the user named the file (e.g., "John_Doe_Resume.pdf")
+    original_filename: Mapped[str] = mapped_column(String(255), nullable=False)
+
+    # Optional: Store structured parsed data here later (Phase 6)
+    # parsed_data = mapped_column(JSON, nullable=True)
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    # Relationships
+    user = relationship("User", back_populates="resumes")
+    job = relationship("Job", back_populates="resumes")
+
+    def __repr__(self) -> str:
+        return f"<Resume(id={self.id}, user_id={self.user_id}, job_id={self.job_id})>"
