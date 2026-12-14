@@ -18,6 +18,7 @@ _ENV_FILE = _PROJECT_ROOT / ".env"
 
 class Settings(BaseSettings):
     """Typed application settings, sourced from environment / .env."""
+    GROQ_API_KEY: str
 
     # Database
     DATABASE_URL: str

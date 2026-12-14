@@ -5,6 +5,7 @@ POST /resumes/upload — Upload a PDF resume and apply to a job.
 
 import os
 import uuid
+from app.services.resume_parser import parse_resume_file
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy import select
 
@@ -52,12 +53,16 @@ async def upload_resume(
             content = await file.read()
             buffer.write(content)
 
-        # 4. Save the record to the database
+                # 4. Parse the PDF with AI (may take 2-5 seconds)
+        parsed = await parse_resume_file(file_path)
+
+        # 5. Save the record to the database
         resume = Resume(
             user_id=current_user.id,
             job_id=job_id,
             file_path=file_path,
             original_filename=file.filename,
+            parsed_data=parsed,
         )
         session.add(resume)
         await session.commit()
