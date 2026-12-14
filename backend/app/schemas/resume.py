@@ -12,3 +12,5 @@ class ResumeRead(BaseModel):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+    match_score: int | None = None
+    match_explanation: str | None = None

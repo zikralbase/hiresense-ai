@@ -3,6 +3,7 @@ Resume model.
 
 Links a candidate's uploaded PDF to a specific job application.
 """
+from sqlalchemy import DateTime, ForeignKey, Integer, JSON, String, Text, func
 from sqlalchemy import JSON
 from datetime import datetime
 
@@ -34,6 +35,9 @@ class Resume(Base):
     original_filename: Mapped[str] = mapped_column(String(255), nullable=False)
         # Structured data extracted by the AI parser (Phase 6)
     parsed_data: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+        # AI scoring (Phase 7)
+    match_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    match_explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Optional: Store structured parsed data here later (Phase 6)
     # parsed_data = mapped_column(JSON, nullable=True)

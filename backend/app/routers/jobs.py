@@ -6,6 +6,8 @@ GET  /jobs       — Public: browse all active jobs (with pagination)
 GET  /jobs/{id}  — Public: get job details
 """
 
+from app.models.resume import Resume
+from app.schemas.resume import ResumeRead
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 
@@ -88,3 +90,35 @@ async def get_job(job_id: int) -> JobRead:
                 detail="Job not found",
             )
         return JobRead.model_validate(job)
+
+@router.get("/{job_id}/applicants", response_model=list[ResumeRead])
+async def get_job_applicants(
+    job_id: int,
+    recruiter: User = Depends(get_current_recruiter),
+) -> list[ResumeRead]:
+    """
+    Recruiter-only: get all applicants for a job, ranked by match score.
+    Unscored applications go to the bottom.
+    """
+    async with async_session_factory() as session:
+        job = await session.scalar(select(Job).where(Job.id == job_id))
+        if job is None:
+            raise HTTPException(status_code=404, detail="Job not found")
+
+        # Check ownership: the recruiter's company must own this job
+        from app.models.company import Company
+        company = await session.scalar(
+            select(Company).where(Company.owner_id == recruiter.id)
+        )
+        if company is None or company.id != job.company_id:
+            raise HTTPException(status_code=403, detail="Not your job")
+
+        resumes = (
+            await session.scalars(
+                select(Resume)
+                .where(Resume.job_id == job_id)
+                .order_by(Resume.match_score.desc().nulls_last())
+            )
+        ).all()
+
+        return [ResumeRead.model_validate(r) for r in resumes]    
