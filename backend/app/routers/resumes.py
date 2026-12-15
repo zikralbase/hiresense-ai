@@ -8,6 +8,7 @@ POST /resumes/{id}/score     — Score a resume against its job with AI
 import os
 import uuid
 
+from app.services.embeddings import embed_text
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy import select
 
@@ -59,6 +60,17 @@ async def upload_resume(
 
         # 4. Parse the PDF with AI (may take 2-5 seconds)
         parsed = await parse_resume_file(file_path)
+
+                # Build searchable text from parsed resume
+        if parsed and "error" not in parsed:
+            searchable = " ".join([
+                str(parsed.get("summary", "")),
+                " ".join(parsed.get("skills", [])),
+                " ".join(parsed.get("education", [])),
+            ])
+            resume_embedding = embed_text(searchable)
+        else:
+            resume_embedding = None
 
         # 5. Save the record to the database
         resume = Resume(
@@ -119,3 +131,4 @@ async def score_resume(
         await session.refresh(resume)
 
         return ResumeRead.model_validate(resume)
+    embedding=resume_embedding,

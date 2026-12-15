@@ -6,6 +6,7 @@ GET  /jobs       — Public: browse all active jobs (with pagination)
 GET  /jobs/{id}  — Public: get job details
 """
 
+from app.services.embeddings import embed_text
 from app.models.resume import Resume
 from app.schemas.resume import ResumeRead
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -40,6 +41,8 @@ async def create_job(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Create a company profile before posting jobs",
             )
+        job_text = f"{payload.title}\n{payload.description}\n{payload.location or ''}"
+        job_embedding = embed_text(job_text)
 
         job = Job(
             company_id=company.id,
@@ -122,3 +125,4 @@ async def get_job_applicants(
         ).all()
 
         return [ResumeRead.model_validate(r) for r in resumes]    
+    embedding=job_embedding,
