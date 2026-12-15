@@ -9,6 +9,7 @@ This file now only:
 Route logic lives in app/routers/.
 DB logic lives in app/core/db.py.
 """
+from app.routers import auth, companies, jobs, resumes, search, interviews
 from app.routers import auth, companies, jobs, resumes, search
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
@@ -49,6 +50,7 @@ app.include_router(companies.router)
 app.include_router(jobs.router)
 app.include_router(resumes.router)
 app.include_router(search.router)
+app.include_router(interviews.router)
 
 
 @app.get("/health")
