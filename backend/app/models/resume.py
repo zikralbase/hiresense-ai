@@ -47,6 +47,7 @@ class Resume(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
 
     # Relationships
     user = relationship("User", back_populates="resumes")
@@ -54,4 +55,3 @@ class Resume(Base):
 
     def __repr__(self) -> str:
         return f"<Resume(id={self.id}, user_id={self.user_id}, job_id={self.job_id})>"
-        embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)

@@ -9,8 +9,9 @@ full_time, part_time, contract, internship.
 """
 
 import enum
-from datetime import datetime
 from pgvector.sqlalchemy import Vector
+from datetime import datetime
+
 
 from sqlalchemy import DateTime, Enum, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -70,8 +71,9 @@ class Job(Base):
 
     # Relationship: back to the company.
     company = relationship("Company", back_populates="jobs")
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
     resumes = relationship("Resume", back_populates="job", cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         return f"<Job(id={self.id}, title={self.title!r}, company_id={self.company_id})>"
-        embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
+        
