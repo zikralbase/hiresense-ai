@@ -10,6 +10,7 @@ full_time, part_time, contract, internship.
 
 import enum
 from datetime import datetime
+from pgvector.sqlalchemy import Vector
 
 from sqlalchemy import DateTime, Enum, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -73,3 +74,4 @@ class Job(Base):
 
     def __repr__(self) -> str:
         return f"<Job(id={self.id}, title={self.title!r}, company_id={self.company_id})>"
+        embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)

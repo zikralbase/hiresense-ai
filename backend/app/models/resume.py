@@ -3,6 +3,8 @@ Resume model.
 
 Links a candidate's uploaded PDF to a specific job application.
 """
+
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import DateTime, ForeignKey, Integer, JSON, String, Text, func
 from sqlalchemy import JSON
 from datetime import datetime
@@ -52,3 +54,4 @@ class Resume(Base):
 
     def __repr__(self) -> str:
         return f"<Resume(id={self.id}, user_id={self.user_id}, job_id={self.job_id})>"
+        embedding: Mapped[list[float] | None] = mapped_column(Vector(384), nullable=True)
