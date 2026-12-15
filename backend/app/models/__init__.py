@@ -1,4 +1,5 @@
 """ORM models package."""
+from app.models.interview import InterviewMessage, InterviewSession, InterviewStatus
 from app.models.resume import Resume
 # ... update __all__ to include "Resume"
 from app.models.base import Base
