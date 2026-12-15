@@ -161,8 +161,14 @@ async def send_message(
         )
         session.add(ai_msg)
         await session.commit()
-        await session.refresh(interview)
 
+
+        # Re-fetch with messages loaded
+        interview = await session.scalar(
+            select(InterviewSession)
+            .where(InterviewSession.id == interview.id)
+            .options(selectinload(InterviewSession.messages))
+        )
         return InterviewRead.model_validate(interview)
 
 
