@@ -1,3 +1,7 @@
+
+import RecruiterCompany from "./pages/recruiter/RecruiterCompany";
+import RecruiterJobs from "./pages/recruiter/RecruiterJobs";
+import RecruiterInterviews from "./pages/recruiter/RecruiterInterviews";
 import JobDetail from "./pages/JobDetail";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./AuthContext";
@@ -27,6 +31,9 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route path="/recruiter/company" element={<ProtectedRoute><RecruiterCompany /></ProtectedRoute>} />
+<Route path="/recruiter/jobs" element={<ProtectedRoute><RecruiterJobs /></ProtectedRoute>} />
+<Route path="/recruiter/interviews" element={<ProtectedRoute><RecruiterInterviews /></ProtectedRoute>} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
