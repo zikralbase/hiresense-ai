@@ -5,13 +5,14 @@ POST /interviews/start            — start a new interview for a job (candidate
 POST /interviews/{id}/message     — send the candidate's answer, get AI's next question
 GET  /interviews/{id}/report      — get the final report (recruiter or the candidate)
 GET  /interviews/{id}             — get the full transcript
+GET  /interviews                  — recruiter: list all interviews for their jobs
 """
 
-from sqlalchemy.orm import selectinload
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from app.core.db import async_session_factory
 from app.core.deps import get_current_user
@@ -23,7 +24,6 @@ from app.schemas.interview import (
     InterviewStart,
     InterviewStartResponse,
     MessageCreate,
-    MessageRead,
 )
 from app.services.interview import ai_reply, generate_final_report
 
@@ -51,16 +51,8 @@ async def start_interview(
             candidate_id=current_user.id,
             job_id=payload.job_id,
         )
-
-        # Re-fetch with messages eagerly loaded so Pydantic can serialize it
         session.add(session_obj)
         await session.commit()
-
-        session_obj = await session.scalar(
-            select(InterviewSession)
-            .where(InterviewSession.id == session_obj.id)
-            .options(selectinload(InterviewSession.messages))
-        )    
 
         # AI's opening question
         opening = await ai_reply(
@@ -77,7 +69,7 @@ async def start_interview(
         session.add(ai_msg)
         await session.commit()
 
-        # Re-fetch AGAIN so the new ai_msg is included in messages
+        # Re-fetch with messages eagerly loaded for the response
         session_obj = await session.scalar(
             select(InterviewSession)
             .where(InterviewSession.id == session_obj.id)
@@ -98,10 +90,10 @@ async def send_message(
     """Send a candidate answer. The AI replies with the next question."""
     async with async_session_factory() as session:
         interview = await session.scalar(
-    select(InterviewSession)
-    .where(InterviewSession.id == interview_id)
-    .options(selectinload(InterviewSession.messages))
-)
+            select(InterviewSession)
+            .where(InterviewSession.id == interview_id)
+            .options(selectinload(InterviewSession.messages))
+        )
         if interview is None:
             raise HTTPException(404, "Interview not found")
         if interview.candidate_id != current_user.id:
@@ -143,7 +135,11 @@ async def send_message(
             interview.final_report = report
             interview.completed_at = datetime.now(timezone.utc)
             await session.commit()
-            await session.refresh(interview)
+            interview = await session.scalar(
+                select(InterviewSession)
+                .where(InterviewSession.id == interview.id)
+                .options(selectinload(InterviewSession.messages))
+            )
             return InterviewRead.model_validate(interview)
 
         # Otherwise, generate the next AI reply
@@ -162,8 +158,7 @@ async def send_message(
         session.add(ai_msg)
         await session.commit()
 
-
-        # Re-fetch with messages loaded
+        # Re-fetch with messages loaded for the response
         interview = await session.scalar(
             select(InterviewSession)
             .where(InterviewSession.id == interview.id)
@@ -180,10 +175,10 @@ async def get_interview(
     """Get the full transcript of an interview (candidate who owns it or a recruiter)."""
     async with async_session_factory() as session:
         interview = await session.scalar(
-    select(InterviewSession)
-    .where(InterviewSession.id == interview_id)
-    .options(selectinload(InterviewSession.messages))
-)
+            select(InterviewSession)
+            .where(InterviewSession.id == interview_id)
+            .options(selectinload(InterviewSession.messages))
+        )
         if interview is None:
             raise HTTPException(404, "Interview not found")
         if current_user.role == "candidate" and interview.candidate_id != current_user.id:
@@ -199,10 +194,10 @@ async def get_interview_report(
     """Get the final report once the interview is completed."""
     async with async_session_factory() as session:
         interview = await session.scalar(
-    select(InterviewSession)
-    .where(InterviewSession.id == interview_id)
-    .options(selectinload(InterviewSession.messages))
-)
+            select(InterviewSession)
+            .where(InterviewSession.id == interview_id)
+            .options(selectinload(InterviewSession.messages))
+        )
         if interview is None:
             raise HTTPException(404, "Interview not found")
         if current_user.role == "candidate" and interview.candidate_id != current_user.id:
@@ -210,6 +205,7 @@ async def get_interview_report(
         if interview.status != InterviewStatus.COMPLETED:
             raise HTTPException(400, "Interview not yet completed")
         return InterviewRead.model_validate(interview)
+
 
 @router.get("", response_model=list[InterviewRead])
 async def list_interviews(
@@ -220,6 +216,7 @@ async def list_interviews(
         raise HTTPException(403, "Only recruiters can list all interviews")
 
     from app.models.company import Company
+
     async with async_session_factory() as session:
         company = await session.scalar(
             select(Company).where(Company.owner_id == current_user.id)
@@ -239,6 +236,7 @@ async def list_interviews(
         interviews = (
             await session.scalars(
                 select(InterviewSession)
+                .options(selectinload(InterviewSession.messages))  # ← KEY FIX
                 .where(InterviewSession.job_id.in_(job_ids))
                 .order_by(InterviewSession.created_at.desc())
             )
