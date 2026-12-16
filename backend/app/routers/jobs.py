@@ -126,3 +126,24 @@ async def get_job_applicants(
 
         return [ResumeRead.model_validate(r) for r in resumes]    
     embedding=job_embedding,
+
+@router.get("/my", response_model=list[JobRead])
+async def get_my_jobs(
+    recruiter: User = Depends(get_current_recruiter),
+) -> list[JobRead]:
+    """Recruiter-only: list all jobs posted by this recruiter's company."""
+    from app.models.company import Company
+
+    async with async_session_factory() as session:
+        company = await session.scalar(
+            select(Company).where(Company.owner_id == recruiter.id)
+        )
+        if company is None:
+            raise HTTPException(400, "Create a company profile first")
+
+        jobs = (
+            await session.scalars(
+                select(Job).where(Job.company_id == company.id).order_by(Job.created_at.desc())
+            )
+        ).all()
+        return [JobRead.model_validate(j) for j in jobs]
