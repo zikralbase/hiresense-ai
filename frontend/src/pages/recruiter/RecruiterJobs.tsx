@@ -37,9 +37,26 @@ export default function RecruiterJobs() {
   if (loading) return <p className="text-center mt-20 text-gray-500">Loading...</p>;
   if (error) return <p className="text-center mt-20 text-red-500">{error}</p>;
 
+  const totalJobs = jobs.length;
+  const activeJobs = jobs.filter((j) => j.is_active).length;
+
   return (
     <div className="max-w-4xl mx-auto p-8">
       <h1 className="text-3xl font-bold mb-6">My Jobs</h1>
+      
+      {/* Analytics cards */}
+      <div className="grid grid-cols-2 gap-4 mb-6">
+        <div className="bg-white p-6 rounded-xl shadow-md">
+          <p className="text-gray-500 text-sm">Total Jobs</p>
+          <p className="text-3xl font-bold text-blue-600">{totalJobs}</p>
+        </div>
+        <div className="bg-white p-6 rounded-xl shadow-md">
+          <p className="text-gray-500 text-sm">Active Jobs</p>
+          <p className="text-3xl font-bold text-green-600">{activeJobs}</p>
+        </div>
+      </div>
+
+      {/* Existing job list */}
       {jobs.length === 0 ? (
         <p className="text-gray-500">You haven't posted any jobs yet.</p>
       ) : (
