@@ -210,3 +210,37 @@ async def get_interview_report(
         if interview.status != InterviewStatus.COMPLETED:
             raise HTTPException(400, "Interview not yet completed")
         return InterviewRead.model_validate(interview)
+
+@router.get("", response_model=list[InterviewRead])
+async def list_interviews(
+    current_user: User = Depends(get_current_user),
+):
+    """Recruiter: see all interviews for jobs owned by their company."""
+    if current_user.role != "recruiter":
+        raise HTTPException(403, "Only recruiters can list all interviews")
+
+    from app.models.company import Company
+    async with async_session_factory() as session:
+        company = await session.scalar(
+            select(Company).where(Company.owner_id == current_user.id)
+        )
+        if company is None:
+            raise HTTPException(400, "Create a company first")
+
+        job_ids = [
+            j.id
+            for j in (
+                await session.scalars(select(Job).where(Job.company_id == company.id))
+            ).all()
+        ]
+        if not job_ids:
+            return []
+
+        interviews = (
+            await session.scalars(
+                select(InterviewSession)
+                .where(InterviewSession.job_id.in_(job_ids))
+                .order_by(InterviewSession.created_at.desc())
+            )
+        ).all()
+        return [InterviewRead.model_validate(i) for i in interviews]
