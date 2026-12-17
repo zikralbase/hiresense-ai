@@ -21,6 +21,13 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str
     REDIS_URL: str = "redis://localhost:6379/0"
 
+        # Email (optional — if SMTP_HOST is absent, emails are logged to console)
+    SMTP_HOST: str | None = None
+    SMTP_PORT: int = 587
+    SMTP_USER: str | None = None
+    SMTP_PASSWORD: str | None = None
+    SMTP_FROM: str = "no-reply@hiresense.ai"
+
     # Database
     DATABASE_URL: str
 
