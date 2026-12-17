@@ -19,6 +19,7 @@ _ENV_FILE = _PROJECT_ROOT / ".env"
 class Settings(BaseSettings):
     """Typed application settings, sourced from environment / .env."""
     GROQ_API_KEY: str
+    REDIS_URL: str = "redis://localhost:6379/0"
 
     # Database
     DATABASE_URL: str
