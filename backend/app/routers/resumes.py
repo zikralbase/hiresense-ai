@@ -8,6 +8,8 @@ POST /resumes/{id}/score     — Score a resume against its job with AI
 import os
 import uuid
 
+from app.tasks.resume_tasks import parse_and_score_resume
+from app.tasks.email_tasks import send_email_task
 from app.services.embeddings import embed_text
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy import select
