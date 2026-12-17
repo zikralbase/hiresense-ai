@@ -30,16 +30,17 @@ UPLOAD_DIR = "../uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
-@router.post("/upload", response_model=ResumeRead, status_code=status.HTTP_201_CREATED)
+@router.post("/upload", response_model=ResumeRead, status_code=status.HTTP_202_ACCEPTED)
 async def upload_resume(
     job_id: int = Form(...),
     file: UploadFile = File(...),
     current_user: User = Depends(get_current_user),
 ):
     """
-    Upload a PDF resume for a specific job and parse it with AI.
+    Upload a PDF resume for a specific job.
+    Saves the file, creates the DB record, and queues AI parsing + scoring
+    as a background job. Returns 202 Accepted immediately.
     """
-    # 1. Validate file type
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -47,12 +48,10 @@ async def upload_resume(
         )
 
     async with async_session_factory() as session:
-        # 2. Check if the job exists
         job = await session.scalar(select(Job).where(Job.id == job_id))
         if job is None:
             raise HTTPException(status_code=404, detail="Job not found")
 
-        # 3. Save the file to disk with a unique name
         unique_filename = f"{uuid.uuid4().hex}_{file.filename}"
         file_path = os.path.join(UPLOAD_DIR, unique_filename)
 
@@ -60,33 +59,25 @@ async def upload_resume(
             content = await file.read()
             buffer.write(content)
 
-        # 4. Parse the PDF with AI (may take 2-5 seconds)
-        parsed = await parse_resume_file(file_path)
-
-                # Build searchable text from parsed resume
-        if parsed and "error" not in parsed:
-            searchable = " ".join([
-                str(parsed.get("summary", "")),
-                " ".join(parsed.get("skills", [])),
-                " ".join(parsed.get("education", [])),
-            ])
-            resume_embedding = embed_text(searchable)
-        else:
-            resume_embedding = None
-
-        # 5. Save the record to the database
         resume = Resume(
             user_id=current_user.id,
             job_id=job_id,
             file_path=file_path,
             original_filename=file.filename,
-            parsed_data=parsed,
         )
         session.add(resume)
         await session.commit()
         await session.refresh(resume)
 
-        return ResumeRead.model_validate(resume)
+    # Queue background jobs
+    parse_and_score_resume.delay(resume.id)
+    send_email_task.delay(
+        to_email=current_user.email,
+        subject="Your application was received",
+        body=f"Thanks for applying! We'll be in touch about the {job.title} role.",
+    )
+
+    return ResumeRead.model_validate(resume)
 
 
 @router.post("/{resume_id}/score", response_model=ResumeRead)
