@@ -3,10 +3,10 @@ Company endpoints.
 
 POST /companies/me   — Create the current recruiter's company (recruiter only)
 GET  /companies/me   — Fetch the current recruiter's company (recruiter only)
+PUT  /companies/me   — Update the current recruiter's company (recruiter only)
 GET  /companies/{id} — Public: fetch any company by id
 """
 
-from app.schemas.company import CompanyCreate, CompanyRead, CompanyUpdate
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 
@@ -14,9 +14,18 @@ from app.core.db import async_session_factory
 from app.core.deps import get_current_recruiter
 from app.models.company import Company
 from app.models.user import User
-from app.schemas.company import CompanyCreate, CompanyRead
+from app.schemas.company import CompanyCreate, CompanyRead, CompanyUpdate
 
 router = APIRouter(prefix="/companies", tags=["companies"])
+
+
+async def _with_owner_email(session, company: Company) -> CompanyRead:
+    """Build a CompanyRead response and attach the owner's email."""
+    owner = await session.scalar(select(User).where(User.id == company.owner_id))
+    resp = CompanyRead.model_validate(company)
+    if owner is not None:
+        resp.owner_email = owner.email
+    return resp
 
 
 @router.post("/me", response_model=CompanyRead, status_code=status.HTTP_201_CREATED)
@@ -29,7 +38,6 @@ async def create_my_company(
     Fails with 409 if the recruiter already has a company.
     """
     async with async_session_factory() as session:
-        # Check: does this recruiter already have a company?
         existing = await session.scalar(
             select(Company).where(Company.owner_id == recruiter.id)
         )
@@ -50,7 +58,7 @@ async def create_my_company(
         await session.commit()
         await session.refresh(company)
 
-        return CompanyRead.model_validate(company)
+        return await _with_owner_email(session, company)
 
 
 @router.get("/me", response_model=CompanyRead)
@@ -69,24 +77,8 @@ async def get_my_company(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="You have not created a company profile yet",
             )
-        return CompanyRead.model_validate(company)
+        return await _with_owner_email(session, company)
 
-
-@router.get("/{company_id}", response_model=CompanyRead)
-async def get_company(company_id: int) -> CompanyRead:
-    """
-    Public: fetch any company by id.
-    """
-    async with async_session_factory() as session:
-        company = await session.scalar(
-            select(Company).where(Company.id == company_id)
-        )
-        if company is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Company not found",
-            )
-        return CompanyRead.model_validate(company)
 
 @router.put("/me", response_model=CompanyRead)
 async def update_my_company(
@@ -118,4 +110,21 @@ async def update_my_company(
 
         await session.commit()
         await session.refresh(company)
-        return CompanyRead.model_validate(company)
+        return await _with_owner_email(session, company)
+
+
+@router.get("/{company_id}", response_model=CompanyRead)
+async def get_company(company_id: int) -> CompanyRead:
+    """
+    Public: fetch any company by id.
+    """
+    async with async_session_factory() as session:
+        company = await session.scalar(
+            select(Company).where(Company.id == company_id)
+        )
+        if company is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Company not found",
+            )
+        return await _with_owner_email(session, company)
