@@ -1,28 +1,57 @@
 @import "tailwindcss";
 
-/* Global typography and smooth rendering */
 body {
-  font-family: "Inter", system-ui, -apple-system, sans-serif;
-  background-color: #f8fafc;
-  color: #0f172a;
+  font-family: "Inter", system-ui, sans-serif;
+  background: #070b14;
+  color: #e2e8f0;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Reusable card shadow */
-.card {
-  @apply bg-white rounded-2xl shadow-sm border border-slate-100;
+/* Glowing gradient background */
+.bg-mesh {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(59, 130, 246, 0.18), transparent),
+    radial-gradient(ellipse 60% 40% at 80% 60%, rgba(99, 102, 241, 0.12), transparent),
+    #070b14;
 }
 
-.card-hover {
-  @apply hover:shadow-md hover:border-blue-200 transition-all duration-200;
+/* Glass card */
+.glass {
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(59, 130, 246, 0.15);
+  border-radius: 1rem;
 }
 
-/* Primary button */
-.btn-primary {
-  @apply bg-blue-600 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-blue-700 transition shadow-sm;
+.glass-hover {
+  transition: all 0.3s ease;
+}
+.glass-hover:hover {
+  border-color: rgba(59, 130, 246, 0.5);
+  box-shadow: 0 0 30px rgba(59, 130, 246, 0.15);
+  transform: translateY(-4px);
 }
 
-/* Secondary button */
-.btn-secondary {
-  @apply bg-white text-slate-700 px-5 py-2.5 rounded-xl font-semibold border border-slate-200 hover:bg-slate-50 transition;
+/* Primary button with glow */
+.btn-glow {
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  color: white;
+  font-weight: 600;
+  padding: 0.65rem 1.5rem;
+  border-radius: 0.75rem;
+  transition: all 0.2s;
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.25);
+}
+.btn-glow:hover {
+  box-shadow: 0 0 35px rgba(59, 130, 246, 0.5);
+  transform: translateY(-1px);
+}
+
+/* Section title */
+.section-title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  background: linear-gradient(to right, #ffffff, #93c5fd);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
