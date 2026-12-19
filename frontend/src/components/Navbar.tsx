@@ -11,39 +11,52 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="bg-white shadow-sm border-b border-gray-200">
-      <div className="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
-        <Link to="/" className="text-xl font-bold text-blue-600">
-          HireSense AI
+    <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
+      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+        <Link to="/" className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold">
+            H
+          </div>
+          <span className="text-lg font-bold text-slate-900">HireSense</span>
+          <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
+            AI
+          </span>
         </Link>
-        
-        <div className="flex items-center gap-4">
-          <Link to="/jobs" className="text-gray-600 hover:text-blue-600">
+
+        <div className="flex items-center gap-3">
+          <Link
+            to="/jobs"
+            className="text-slate-600 hover:text-blue-600 font-medium px-3 py-2 rounded-lg hover:bg-slate-50 transition"
+          >
             Jobs
           </Link>
-          
+
           {user ? (
             <>
-              <Link to="/dashboard" className="text-gray-600 hover:text-blue-600">
+              <Link
+                to="/dashboard"
+                className="text-slate-600 hover:text-blue-600 font-medium px-3 py-2 rounded-lg hover:bg-slate-50 transition"
+              >
                 Dashboard
               </Link>
-              <span className="text-gray-400 text-sm">{user.email}</span>
-              <button
-                onClick={handleLogout}
-                className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 text-sm"
-              >
-                Logout
-              </button>
+              <div className="flex items-center gap-2 pl-3 border-l border-slate-200">
+                <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-sm font-semibold">
+                  {user.email[0].toUpperCase()}
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="text-slate-500 hover:text-red-600 text-sm font-medium transition"
+                >
+                  Logout
+                </button>
+              </div>
             </>
           ) : (
             <>
-              <Link to="/login" className="text-gray-600 hover:text-blue-600">
+              <Link to="/login" className="btn-secondary text-sm">
                 Login
               </Link>
-              <Link
-                to="/register"
-                className="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm"
-              >
+              <Link to="/register" className="btn-primary text-sm">
                 Sign Up
               </Link>
             </>
