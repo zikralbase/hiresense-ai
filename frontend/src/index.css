@@ -6,23 +6,101 @@ body {
   background-color: #f8fafc;
   color: #0f172a;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
-/* Reusable card shadow */
+/* Modern animated background grid */
+.bg-grid-slate {
+  background-image: 
+    linear-gradient(to right, rgba(226, 232, 240, 0.5) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(226, 232, 240, 0.5) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Glassmorphism card */
 .card {
-  @apply bg-white rounded-2xl shadow-sm border border-slate-100;
+  @apply bg-white/80 backdrop-blur-xl rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/60;
 }
 
 .card-hover {
-  @apply hover:shadow-md hover:border-blue-200 transition-all duration-200;
+  @apply hover:shadow-[0_20px_40px_-15px_rgba(37,99,235,0.15)] hover:border-blue-300/60 hover:-translate-y-1 transition-all duration-300 ease-out;
 }
 
-/* Primary button */
+/* Glowing AI gradient text */
+.text-gradient-ai {
+  @apply bg-linear-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent;
+}
+
+/* Primary button with glow */
 .btn-primary {
-  @apply bg-blue-600 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-blue-700 transition shadow-sm;
+  @apply relative bg-linear-to-r from-blue-600 to-indigo-600 text-white px-5 py-2.5 rounded-xl font-semibold 
+         hover:from-blue-700 hover:to-indigo-700 transition-all duration-300 
+         shadow-[0_4px_14px_0_rgb(37,99,235,0.39)] hover:shadow-[0_6px_20px_rgba(37,99,235,0.23)] hover:-translate-y-0.5 active:translate-y-0;
 }
 
 /* Secondary button */
 .btn-secondary {
-  @apply bg-white text-slate-700 px-5 py-2.5 rounded-xl font-semibold border border-slate-200 hover:bg-slate-50 transition;
+  @apply bg-white text-slate-700 px-5 py-2.5 rounded-xl font-semibold border border-slate-200 
+         hover:bg-slate-50 hover:border-slate-300 transition-all duration-200 shadow-sm hover:shadow;
+}
+
+/* Pill badge */
+.badge-ai {
+  @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold 
+         bg-blue-50 text-blue-700 border border-blue-100;
+}
+
+/* Floating animation for hero blobs */
+@keyframes float {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-20px) scale(1.05); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float 6s ease-in-out 3s infinite;
+}
+
+/* Subtle fade-in up animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Pulse glow for AI elements */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.6); }
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
