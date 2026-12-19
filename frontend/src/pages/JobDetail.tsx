@@ -23,6 +23,7 @@ export default function JobDetail() {
 
   const [uploading, setUploading] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState(false);
+  const [uploadError, setUploadError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -41,7 +42,7 @@ export default function JobDetail() {
     if (!file || !token) return;
 
     setUploading(true);
-    setError("");
+    setUploadError("");
 
     const formData = new FormData();
     formData.append("job_id", id!);
@@ -63,71 +64,148 @@ export default function JobDetail() {
 
       setUploadSuccess(true);
     } catch (err: any) {
-      setError(err.message);
+      setUploadError(err.message);
     } finally {
       setUploading(false);
     }
   };
 
-  if (loading) return <p className="text-center mt-20 text-gray-500">Loading...</p>;
-  if (error && !uploading) return <p className="text-center mt-20 text-red-500">{error}</p>;
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+        <div className="card p-8 text-center max-w-md">
+          <p className="text-red-600 font-semibold mb-2">Job not found</p>
+          <p className="text-slate-500 text-sm mb-6">{error}</p>
+          <Link to="/jobs" className="btn-primary text-sm">
+            ← Back to Jobs
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   if (!job) return null;
 
   return (
-    <div className="max-w-3xl mx-auto p-6">
-      <Link to="/jobs" className="text-blue-600 hover:underline mb-6 inline-block">
-        &larr; Back to Jobs
-      </Link>
+    <div className="min-h-screen bg-slate-50 py-10 px-6">
+      <div className="max-w-4xl mx-auto">
+        <Link
+          to="/jobs"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-blue-600 mb-6 transition"
+        >
+          ← Back to all jobs
+        </Link>
 
-      <div className="bg-white p-8 rounded-xl shadow-lg border border-gray-100">
-        <h1 className="text-3xl font-bold text-gray-800 mb-2">{job.title}</h1>
-
-        <div className="flex gap-4 text-sm text-gray-500 mb-6 border-b border-gray-100 pb-4">
-          <span>{job.location || "Remote"}</span>
-          <span className="capitalize">{job.employment_type.replace("_", " ")}</span>
-          {job.salary_min && job.salary_max && (
-            <span className="text-green-600 font-semibold">
-              ${job.salary_min.toLocaleString()} - ${job.salary_max.toLocaleString()}
+        {/* Main Job Card */}
+        <div className="card p-8 md:p-10 mb-6">
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-100">
+              {job.employment_type.replace("_", " ")}
             </span>
-          )}
-        </div>
+            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+              📍 {job.location || "Remote"}
+            </span>
+            {job.salary_min && job.salary_max && (
+              <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
+                💰 ${job.salary_min.toLocaleString()} – ${job.salary_max.toLocaleString()}
+              </span>
+            )}
+          </div>
 
-        <div className="prose max-w-none text-gray-700">
-          <p className="whitespace-pre-wrap">{job.description}</p>
-        </div>
+          <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-6">
+            {job.title}
+          </h1>
 
-        <div className="mt-8 pt-6 border-t border-gray-200">
-          <h3 className="text-xl font-bold text-gray-800 mb-4">Apply for this job</h3>
-
-          {!user ? (
-            <p className="text-gray-600">
-              Please <Link to="/login" className="text-blue-600 hover:underline">log in</Link> to apply.
-            </p>
-          ) : user.role !== "candidate" ? (
-            <p className="text-gray-600">Only candidates can apply to jobs.</p>
-          ) : uploadSuccess ? (
-            <div className="bg-green-100 text-green-700 p-4 rounded-md">
-              ✅ Application submitted successfully!
+          <div className="border-t border-slate-100 pt-6">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3">
+              Job Description
+            </h2>
+            <div className="text-slate-700 leading-relaxed whitespace-pre-wrap text-[15px]">
+              {job.description}
             </div>
-          ) : (
+          </div>
+        </div>
+
+        {/* AI Apply Card */}
+        <div className="card p-8 md:p-10 border-blue-200/70 bg-linear-to-br from-white via-blue-50/30 to-indigo-50/40">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-10 h-10 rounded-xl bg-linear-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold shadow-md">
+              AI
+            </div>
             <div>
-              <input
-                type="file"
-                accept=".pdf"
-                ref={fileInputRef}
-                onChange={handleFileUpload}
-                className="hidden"
-              />
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploading}
-                className="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition disabled:opacity-50"
-              >
-                {uploading ? "Uploading..." : "Upload PDF Resume"}
-              </button>
-              <p className="text-sm text-gray-500 mt-2">Only PDF files are accepted.</p>
+              <h3 className="text-xl font-extrabold text-slate-900">
+                Apply with AI Screening
+              </h3>
+              <p className="text-sm text-slate-500">
+                Upload your PDF resume — our AI extracts your skills and scores your match instantly.
+              </p>
             </div>
-          )}
+          </div>
+
+          <div className="mt-6">
+            {!user ? (
+              <div className="bg-white/80 p-5 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <p className="text-slate-600 text-sm font-medium">
+                  Please log in as a candidate to apply for this role.
+                </p>
+                <Link to="/login" className="btn-primary text-sm shrink-0">
+                  Log In to Apply
+                </Link>
+              </div>
+            ) : user.role !== "candidate" ? (
+              <div className="bg-amber-50 text-amber-800 p-4 rounded-xl border border-amber-200 text-sm font-medium">
+                Only candidate accounts can apply to jobs. You are currently logged in as a recruiter.
+              </div>
+            ) : uploadSuccess ? (
+              <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-6 rounded-2xl">
+                <p className="font-bold text-lg mb-1">✅ Application submitted!</p>
+                <p className="text-sm text-emerald-700">
+                  Your PDF resume is being parsed and scored against this job in the background. The recruiter will see your match score and AI explanation shortly.
+                </p>
+              </div>
+            ) : (
+              <div>
+                {uploadError && (
+                  <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl mb-4 text-sm font-medium">
+                    {uploadError}
+                  </div>
+                )}
+
+                <input
+                  type="file"
+                  accept=".pdf"
+                  ref={fileInputRef}
+                  onChange={handleFileUpload}
+                  className="hidden"
+                />
+
+                <div
+                  onClick={() => !uploading && fileInputRef.current?.click()}
+                  className="cursor-pointer border-2 border-dashed border-blue-300/80 hover:border-blue-500 bg-white/70 hover:bg-white p-8 rounded-2xl text-center transition-all group"
+                >
+                  <div className="w-12 h-12 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                    </svg>
+                  </div>
+                  <p className="font-bold text-slate-800 mb-1">
+                    {uploading ? "Uploading & queueing AI..." : "Click to upload your PDF resume"}
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    Only text-based .pdf files are accepted
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
