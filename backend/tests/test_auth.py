@@ -1,65 +1,74 @@
 """
 Auth tests — register, login, protected route.
 
-These run against an in-memory SQLite database so they don't
-need Docker or Postgres running.
+Uses an in-memory SQLite database so tests don't need PostgreSQL.
 """
 
 import pytest
 from httpx import AsyncClient, ASGITransport
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 
+import app.core.db as db_module
 from app.main import app
-from app.core.db import async_session_factory
 from app.models.base import Base
 
-# Test database — SQLite in memory
 TEST_DB = "sqlite+aiosqlite:///:memory:"
 test_engine = create_async_engine(TEST_DB)
 TestSession = async_sessionmaker(test_engine, expire_on_commit=False)
 
 
 @pytest.fixture(autouse=True)
-async def setup_db():
+async def setup_db(monkeypatch):
+    # Point the app's DB session factory at the test database
+    monkeypatch.setattr(db_module, "async_session_factory", TestSession)
+
+    # Also patch the imported references in routers that do `from app.core.db import async_session_factory`
+    import app.routers.auth as auth_router
+    import app.routers.companies as companies_router
+    import app.routers.jobs as jobs_router
+    import app.routers.resumes as resumes_router
+
+    monkeypatch.setattr(auth_router, "async_session_factory", TestSession)
+    monkeypatch.setattr(companies_router, "async_session_factory", TestSession)
+    monkeypatch.setattr(jobs_router, "async_session_factory", TestSession)
+    monkeypatch.setattr(resumes_router, "async_session_factory", TestSession)
+
+    # Create all tables on the test DB
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     yield
+    # Drop all tables after each test
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
 
 
 @pytest.fixture
 async def client():
-    app.dependency_overrides[async_session_factory] = lambda: TestSession
     async with AsyncClient(
         transport=ASGITransport(app=app), base_url="http://test"
     ) as c:
         yield c
-    app.dependency_overrides.clear()
 
 
 @pytest.mark.asyncio
 async def test_register_and_login(client):
-    # Register
     r = await client.post("/auth/register", json={
         "email": "test@example.com",
         "password": "password123",
         "role": "candidate",
     })
-    assert r.status_code == 201
+    assert r.status_code == 201, r.text
     assert "access_token" in r.json()
 
-    # Login
     r = await client.post("/auth/login", json={
         "email": "test@example.com",
         "password": "password123",
     })
-    assert r.status_code == 200
+    assert r.status_code == 200, r.text
     token = r.json()["access_token"]
 
-    # Protected route
     r = await client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
-    assert r.status_code == 200
+    assert r.status_code == 200, r.text
     assert r.json()["email"] == "test@example.com"
 
 
