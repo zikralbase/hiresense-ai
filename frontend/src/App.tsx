@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./AuthContext";
+import { ThemeProvider } from "./ThemeContext";
 import ProtectedRoute from "./ProtectedRoute";
 import Navbar from "./components/Navbar";
 
@@ -18,64 +19,66 @@ import JobApplicants from "./pages/recruiter/JobApplicants";
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Navbar />
-        <Routes>
-          {/* Public routes */}
-          <Route path="/" element={<Landing />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/jobs" element={<Jobs />} />
-          <Route path="/jobs/:id" element={<JobDetail />} />
+      <ThemeProvider>
+        <BrowserRouter>
+          <Navbar />
+          <Routes>
+            {/* Public routes */}
+            <Route path="/" element={<Landing />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/jobs" element={<Jobs />} />
+            <Route path="/jobs/:id" element={<JobDetail />} />
 
-          {/* Protected routes */}
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedRoute>
-                <Dashboard />
-              </ProtectedRoute>
-            }
-          />
+            {/* Protected routes */}
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Recruiter-only pages */}
-          <Route
-            path="/recruiter/company"
-            element={
-              <ProtectedRoute>
-                <RecruiterCompany />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/recruiter/jobs"
-            element={
-              <ProtectedRoute>
-                <RecruiterJobs />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/recruiter/interviews"
-            element={
-              <ProtectedRoute>
-                <RecruiterInterviews />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/recruiter/jobs/:jobId/applicants"
-            element={
-              <ProtectedRoute>
-                <JobApplicants />
-              </ProtectedRoute>
-            }
-          />
+            {/* Recruiter-only pages */}
+            <Route
+              path="/recruiter/company"
+              element={
+                <ProtectedRoute>
+                  <RecruiterCompany />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/recruiter/jobs"
+              element={
+                <ProtectedRoute>
+                  <RecruiterJobs />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/recruiter/interviews"
+              element={
+                <ProtectedRoute>
+                  <RecruiterInterviews />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/recruiter/jobs/:jobId/applicants"
+              element={
+                <ProtectedRoute>
+                  <JobApplicants />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Fallback: unknown routes → jobs */}
-          <Route path="*" element={<Navigate to="/jobs" replace />} />
-        </Routes>
-      </BrowserRouter>
+            {/* Fallback: unknown routes → jobs */}
+            <Route path="*" element={<Navigate to="/jobs" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </ThemeProvider>
     </AuthProvider>
   );
 }
