@@ -1,4 +1,5 @@
 
+import Landing from "./pages/Landing";
 import JobApplicants from "./pages/recruiter/JobApplicants";
 import RecruiterCompany from "./pages/recruiter/RecruiterCompany";
 import RecruiterJobs from "./pages/recruiter/RecruiterJobs";
@@ -24,6 +25,7 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/jobs" element={<Jobs />} /> {/* 👈 Here is Jobs being used */}
           <Route path="/jobs/:id" element={<JobDetail />} />
+          <Route path="/" element={<Landing />} />
           <Route
             path="/dashboard"
             element={
