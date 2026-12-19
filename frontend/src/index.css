@@ -1,1 +1,28 @@
 @import "tailwindcss";
+
+/* Global typography and smooth rendering */
+body {
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  background-color: #f8fafc;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Reusable card shadow */
+.card {
+  @apply bg-white rounded-2xl shadow-sm border border-slate-100;
+}
+
+.card-hover {
+  @apply hover:shadow-md hover:border-blue-200 transition-all duration-200;
+}
+
+/* Primary button */
+.btn-primary {
+  @apply bg-blue-600 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-blue-700 transition shadow-sm;
+}
+
+/* Secondary button */
+.btn-secondary {
+  @apply bg-white text-slate-700 px-5 py-2.5 rounded-xl font-semibold border border-slate-200 hover:bg-slate-50 transition;
+}
