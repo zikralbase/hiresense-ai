@@ -22,6 +22,7 @@ class CompanyRead(BaseModel):
     website: str | None
     logo_url: str | None
     owner_id: int
+    owner_email: str | None = None
     created_at: datetime
 
     model_config = {"from_attributes": True}
