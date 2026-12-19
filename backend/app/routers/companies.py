@@ -6,6 +6,7 @@ GET  /companies/me   — Fetch the current recruiter's company (recruiter only)
 GET  /companies/{id} — Public: fetch any company by id
 """
 
+from app.schemas.company import CompanyCreate, CompanyRead, CompanyUpdate
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 
@@ -85,4 +86,36 @@ async def get_company(company_id: int) -> CompanyRead:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Company not found",
             )
+        return CompanyRead.model_validate(company)
+
+@router.put("/me", response_model=CompanyRead)
+async def update_my_company(
+    payload: CompanyUpdate,
+    recruiter: User = Depends(get_current_recruiter),
+) -> CompanyRead:
+    """
+    Update the current recruiter's company profile.
+    Only fields provided in the payload are changed.
+    """
+    async with async_session_factory() as session:
+        company = await session.scalar(
+            select(Company).where(Company.owner_id == recruiter.id)
+        )
+        if company is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="You don't have a company profile yet",
+            )
+
+        if payload.name is not None:
+            company.name = payload.name
+        if payload.description is not None:
+            company.description = payload.description
+        if payload.website is not None:
+            company.website = str(payload.website)
+        if payload.logo_url is not None:
+            company.logo_url = str(payload.logo_url)
+
+        await session.commit()
+        await session.refresh(company)
         return CompanyRead.model_validate(company)
