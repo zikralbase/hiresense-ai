@@ -1,4 +1,3 @@
-import InterviewChat from "./pages/InterviewChat";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./AuthContext";
 import { ThemeProvider } from "./ThemeContext";
@@ -11,6 +10,7 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Jobs from "./pages/Jobs";
 import JobDetail from "./pages/JobDetail";
+import InterviewChat from "./pages/InterviewChat";
 
 import RecruiterCompany from "./pages/recruiter/RecruiterCompany";
 import RecruiterJobs from "./pages/recruiter/RecruiterJobs";
@@ -37,6 +37,16 @@ function App() {
               element={
                 <ProtectedRoute>
                   <Dashboard />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* AI Interview Chat */}
+            <Route
+              path="/interviews/:id"
+              element={
+                <ProtectedRoute>
+                  <InterviewChat />
                 </ProtectedRoute>
               }
             />
@@ -77,14 +87,6 @@ function App() {
 
             {/* Fallback: unknown routes → jobs */}
             <Route path="*" element={<Navigate to="/jobs" replace />} />
-            <Route
-  path="/interviews/:id"
-  element={
-    <ProtectedRoute>
-      <InterviewChat />
-    </ProtectedRoute>
-  }
-/>
           </Routes>
         </BrowserRouter>
       </ThemeProvider>
