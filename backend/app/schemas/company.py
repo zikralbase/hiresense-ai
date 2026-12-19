@@ -29,7 +29,7 @@ class CompanyRead(BaseModel):
 
     class CompanyUpdate(BaseModel):
      """Payload for PUT /companies/me — all fields optional."""
-     name: str | None = Field(default=None, min_length=1, max_length=255)
+    name: str | None = Field(default=None, min_length=1, max_length=255)
     description: str | None = None
     website: HttpUrl | None = None
     logo_url: HttpUrl | None = None
