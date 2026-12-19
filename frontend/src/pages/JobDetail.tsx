@@ -25,6 +25,8 @@ export default function JobDetail() {
   const [uploadSuccess, setUploadSuccess] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // New state for starting the AI interview
   const [startingInterview, setStartingInterview] = useState(false);
 
   useEffect(() => {
@@ -44,29 +46,6 @@ export default function JobDetail() {
 
     setUploading(true);
     setUploadError("");
-
-    const handleStartInterview = async () => {
-  if (!token || !id) return;
-  setStartingInterview(true);
-  try {
-    const res = await fetch(`${API_BASE_URL}/interviews/start`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ job_id: Number(id) }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Could not start interview");
-    // data.session.id is the new interview ID
-    window.location.href = `/interviews/${data.session.id}`;
-  } catch (err: any) {
-    setUploadError(err.message);
-  } finally {
-    setStartingInterview(false);
-  }
-};
 
     const formData = new FormData();
     formData.append("job_id", id!);
@@ -91,6 +70,31 @@ export default function JobDetail() {
       setUploadError(err.message);
     } finally {
       setUploading(false);
+    }
+  };
+
+  // New handler: start an AI screening interview for this job
+  const handleStartInterview = async () => {
+    if (!token || !id) return;
+    setStartingInterview(true);
+    setUploadError("");
+    try {
+      const res = await fetch(`${API_BASE_URL}/interviews/start`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ job_id: Number(id) }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Could not start interview");
+      // Redirect to the chat page for the new interview session
+      window.location.href = `/interviews/${data.session.id}`;
+    } catch (err: any) {
+      setUploadError(err.message);
+    } finally {
+      setStartingInterview(false);
     }
   };
 
@@ -188,13 +192,6 @@ export default function JobDetail() {
               <div className="bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 p-4 rounded-xl border border-amber-200 dark:border-amber-800/60 text-sm font-medium">
                 Only candidate accounts can apply to jobs. You are currently logged in as a recruiter.
               </div>
-            ) : uploadSuccess ? (
-              <div className="bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 p-6 rounded-2xl">
-                <p className="font-bold text-lg mb-1">✅ Application submitted!</p>
-                <p className="text-sm text-emerald-700 dark:text-emerald-400">
-                  Your PDF resume is being parsed and scored against this job in the background. The recruiter will see your match score and AI explanation shortly.
-                </p>
-              </div>
             ) : (
               <div>
                 {uploadError && (
@@ -203,29 +200,54 @@ export default function JobDetail() {
                   </div>
                 )}
 
-                <input
-                  type="file"
-                  accept=".pdf"
-                  ref={fileInputRef}
-                  onChange={handleFileUpload}
-                  className="hidden"
-                />
-
-                <div
-                  onClick={() => !uploading && fileInputRef.current?.click()}
-                  className="cursor-pointer border-2 border-dashed border-blue-300/80 dark:border-blue-700/70 hover:border-blue-500 dark:hover:border-blue-400 bg-white/70 dark:bg-slate-950/60 hover:bg-white dark:hover:bg-slate-950 p-8 rounded-2xl text-center transition-all group"
-                >
-                  <div className="w-12 h-12 mx-auto rounded-2xl bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                    </svg>
+                {uploadSuccess ? (
+                  <div className="bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 p-6 rounded-2xl mb-6">
+                    <p className="font-bold text-lg mb-1">✅ Application submitted!</p>
+                    <p className="text-sm text-emerald-700 dark:text-emerald-400">
+                      Your PDF resume is being parsed and scored against this job in the background. The recruiter will see your match score and AI explanation shortly.
+                    </p>
                   </div>
-                  <p className="font-bold text-slate-800 dark:text-slate-100 mb-1">
-                    {uploading ? "Uploading & queueing AI..." : "Click to upload your PDF resume"}
+                ) : (
+                  <>
+                    <input
+                      type="file"
+                      accept=".pdf"
+                      ref={fileInputRef}
+                      onChange={handleFileUpload}
+                      className="hidden"
+                    />
+
+                    <div
+                      onClick={() => !uploading && fileInputRef.current?.click()}
+                      className="cursor-pointer border-2 border-dashed border-blue-300/80 dark:border-blue-700/70 hover:border-blue-500 dark:hover:border-blue-400 bg-white/70 dark:bg-slate-950/60 hover:bg-white dark:hover:bg-slate-950 p-8 rounded-2xl text-center transition-all group"
+                    >
+                      <div className="w-12 h-12 mx-auto rounded-2xl bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                      </div>
+                      <p className="font-bold text-slate-800 dark:text-slate-100 mb-1">
+                        {uploading ? "Uploading & queueing AI..." : "Click to upload your PDF resume"}
+                      </p>
+                      <p className="text-xs text-slate-400 dark:text-slate-500">
+                        Only text-based .pdf files are accepted
+                      </p>
+                    </div>
+                  </>
+                )}
+
+                {/* Start AI Interview option */}
+                <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-800">
+                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                    Or skip the resume and jump into an AI screening interview:
                   </p>
-                  <p className="text-xs text-slate-400 dark:text-slate-500">
-                    Only text-based .pdf files are accepted
-                  </p>
+                  <button
+                    onClick={handleStartInterview}
+                    disabled={startingInterview}
+                    className="btn-secondary text-sm disabled:opacity-60"
+                  >
+                    {startingInterview ? "Starting interview..." : "🎙️ Start AI Interview →"}
+                  </button>
                 </div>
               </div>
             )}
