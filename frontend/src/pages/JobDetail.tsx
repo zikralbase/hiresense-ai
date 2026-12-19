@@ -25,6 +25,7 @@ export default function JobDetail() {
   const [uploadSuccess, setUploadSuccess] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [startingInterview, setStartingInterview] = useState(false);
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/jobs/${id}`)
@@ -43,6 +44,29 @@ export default function JobDetail() {
 
     setUploading(true);
     setUploadError("");
+
+    const handleStartInterview = async () => {
+  if (!token || !id) return;
+  setStartingInterview(true);
+  try {
+    const res = await fetch(`${API_BASE_URL}/interviews/start`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ job_id: Number(id) }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Could not start interview");
+    // data.session.id is the new interview ID
+    window.location.href = `/interviews/${data.session.id}`;
+  } catch (err: any) {
+    setUploadError(err.message);
+  } finally {
+    setStartingInterview(false);
+  }
+};
 
     const formData = new FormData();
     formData.append("job_id", id!);

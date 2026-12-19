@@ -1,3 +1,4 @@
+import InterviewChat from "./pages/InterviewChat";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./AuthContext";
 import { ThemeProvider } from "./ThemeContext";
@@ -76,6 +77,14 @@ function App() {
 
             {/* Fallback: unknown routes → jobs */}
             <Route path="*" element={<Navigate to="/jobs" replace />} />
+            <Route
+  path="/interviews/:id"
+  element={
+    <ProtectedRoute>
+      <InterviewChat />
+    </ProtectedRoute>
+  }
+/>
           </Routes>
         </BrowserRouter>
       </ThemeProvider>
