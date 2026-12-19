@@ -8,6 +8,8 @@ import pytest
 from httpx import AsyncClient, ASGITransport
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 
+import app.core.deps as deps_module
+   
 import app.core.db as db_module
 from app.main import app
 from app.models.base import Base
@@ -32,6 +34,7 @@ async def setup_db(monkeypatch):
     monkeypatch.setattr(companies_router, "async_session_factory", TestSession)
     monkeypatch.setattr(jobs_router, "async_session_factory", TestSession)
     monkeypatch.setattr(resumes_router, "async_session_factory", TestSession)
+    monkeypatch.setattr(deps_module, "async_session_factory", TestSession)
 
     # Create all tables on the test DB
     async with test_engine.begin() as conn:

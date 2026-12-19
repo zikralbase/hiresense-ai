@@ -1,6 +1,7 @@
 """
 FastAPI dependencies for authentication and authorization.
 """
+import app.core.deps as deps_module
 from app.models.user import User, UserRole
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
