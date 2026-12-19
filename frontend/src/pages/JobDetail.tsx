@@ -5,6 +5,7 @@ import { useAuth } from "../AuthContext";
 
 interface Job {
   id: number;
+  company_id: number;
   title: string;
   description: string;
   location: string | null;
@@ -13,11 +14,20 @@ interface Job {
   salary_max: number | null;
 }
 
+interface Company {
+  id: number;
+  name: string;
+  description: string | null;
+  website: string | null;
+  owner_email: string | null;
+}
+
 export default function JobDetail() {
   const { id } = useParams();
   const { token, user } = useAuth();
 
   const [job, setJob] = useState<Job | null>(null);
+  const [company, setCompany] = useState<Company | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -26,7 +36,6 @@ export default function JobDetail() {
   const [uploadError, setUploadError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // New state for starting the AI interview
   const [startingInterview, setStartingInterview] = useState(false);
 
   useEffect(() => {
@@ -39,6 +48,15 @@ export default function JobDetail() {
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, [id]);
+
+  // Fetch company info once we know the job's company_id
+  useEffect(() => {
+    if (!job?.company_id) return;
+    fetch(`${API_BASE_URL}/companies/${job.company_id}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setCompany(data))
+      .catch(() => {});
+  }, [job?.company_id]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -73,7 +91,6 @@ export default function JobDetail() {
     }
   };
 
-  // New handler: start an AI screening interview for this job
   const handleStartInterview = async () => {
     if (!token || !id) return;
     setStartingInterview(true);
@@ -89,7 +106,6 @@ export default function JobDetail() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || "Could not start interview");
-      // Redirect to the chat page for the new interview session
       window.location.href = `/interviews/${data.session.id}`;
     } catch (err: any) {
       setUploadError(err.message);
@@ -160,6 +176,50 @@ export default function JobDetail() {
               {job.description}
             </div>
           </div>
+
+          {/* Company Info */}
+          {company && (
+            <div className="border-t border-slate-100 dark:border-slate-800 pt-6 mt-6">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3">
+                About the Company
+              </h2>
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-xl bg-linear-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shrink-0 shadow-md">
+                  {company.name[0].toUpperCase()}
+                </div>
+                <div>
+                  <p className="font-extrabold text-slate-900 dark:text-white text-lg">
+                    {company.name}
+                  </p>
+                  {company.description && (
+                    <p className="text-slate-600 dark:text-slate-300 text-sm mt-1 leading-relaxed">
+                      {company.description}
+                    </p>
+                  )}
+                  <div className="flex flex-wrap gap-4 mt-3 text-xs font-semibold">
+                    {company.website && (
+                      <a
+                        href={company.website}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-blue-600 dark:text-blue-400 hover:underline"
+                      >
+                        🌐 {company.website}
+                      </a>
+                    )}
+                    {company.owner_email && (
+                      <a
+                        href={`mailto:${company.owner_email}`}
+                        className="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400"
+                      >
+                        📧 {company.owner_email}
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* AI Apply Card */}
