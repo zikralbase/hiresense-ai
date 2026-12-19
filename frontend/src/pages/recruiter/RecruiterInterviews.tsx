@@ -26,48 +26,71 @@ export default function RecruiterInterviews() {
       .finally(() => setLoading(false));
   }, [token]);
 
-  if (loading) return <p className="text-center mt-20 text-gray-500">Loading...</p>;
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center transition-colors">
+        <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-4xl mx-auto p-8">
-      <h1 className="text-3xl font-bold mb-6">Interviews</h1>
-      {interviews.length === 0 ? (
-        <p className="text-gray-500">No interviews yet.</p>
-      ) : (
-        <div className="space-y-4">
-          {interviews.map((iv) => (
-            <div key={iv.id} className="bg-white p-6 rounded-xl shadow-md">
-              <div className="flex justify-between">
-                <div>
-                  <h2 className="text-lg font-bold">Interview #{iv.id}</h2>
-                  <p className="text-sm text-gray-500">
-                    Candidate #{iv.candidate_id} · Job #{iv.job_id}
-                  </p>
-                </div>
-                <span
-                  className={`px-3 py-1 rounded-full text-sm font-semibold ${
-                    iv.status === "completed"
-                      ? "bg-green-100 text-green-700"
-                      : "bg-yellow-100 text-yellow-700"
-                  }`}
-                >
-                  {iv.status}
-                </span>
-              </div>
-              {iv.final_report && (
-                <details className="mt-4">
-                  <summary className="cursor-pointer text-blue-600">
-                    View report
-                  </summary>
-                  <pre className="mt-2 whitespace-pre-wrap text-sm text-gray-700">
-                    {iv.final_report}
-                  </pre>
-                </details>
-              )}
-            </div>
-          ))}
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-10 px-6 transition-colors">
+      <div className="max-w-4xl mx-auto">
+        <div className="mb-8">
+          <span className="badge-ai mb-2">AI Screening Records</span>
+          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">
+            Interviews
+          </h1>
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+            Review AI-evaluated screening interviews for your job applicants.
+          </p>
         </div>
-      )}
+
+        {interviews.length === 0 ? (
+          <div className="card p-12 text-center text-slate-500 dark:text-slate-400">
+            No interviews yet. Once candidates take AI screening interviews, their reports will appear here.
+          </div>
+        ) : (
+          <div className="space-y-5">
+            {interviews.map((iv) => (
+              <div key={iv.id} className="card p-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                      Interview #{iv.id}
+                    </h2>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                      Candidate #{iv.candidate_id} · Job #{iv.job_id} ·{" "}
+                      {new Date(iv.created_at).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider w-fit ${
+                      iv.status === "completed"
+                        ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60"
+                        : "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60"
+                    }`}
+                  >
+                    {iv.status}
+                  </span>
+                </div>
+
+                {iv.final_report && (
+                  <details className="mt-4 group">
+                    <summary className="cursor-pointer text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline">
+                      View AI Evaluation Report
+                    </summary>
+                    <pre className="mt-3 whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-950/70 p-5 rounded-xl border border-slate-100 dark:border-slate-800 leading-relaxed font-sans">
+                      {iv.final_report}
+                    </pre>
+                  </details>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
