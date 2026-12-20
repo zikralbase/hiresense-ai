@@ -29,6 +29,7 @@ export default function InterviewChat() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const loadInterview = async () => {
     if (!token || !id) return;
@@ -54,25 +55,21 @@ export default function InterviewChat() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [interview?.messages?.length, sending]);
 
-  const handleSend = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // Auto-resize textarea
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight, 140) + "px";
+  }, [input]);
+
+  const handleSend = async () => {
     if (!input.trim() || sending || !token || !id) return;
 
     const content = input.trim();
     setInput("");
     setSending(true);
     setError("");
-
-    // Optimistic update: show candidate message right away
-    if (interview) {
-      const tempMsg: Message = {
-        id: -Date.now(),
-        role: "user",
-        content,
-        created_at: new Date().toISOString(),
-      };
-      setInterview({ ...interview, messages: [...interview.messages, tempMsg] });
-    }
 
     try {
       const res = await fetch(`${API_BASE_URL}/interviews/${id}/message`, {
@@ -90,12 +87,27 @@ export default function InterviewChat() {
       }
 
       const data = await res.json();
-      setInterview(data);
+
+      // If the response includes the full transcript, use it.
+      // If not, reload from the server so we always show the true state.
+      if (data && data.messages) {
+        setInterview(data);
+      } else {
+        await loadInterview();
+      }
     } catch (err: any) {
       setError(err.message);
-      await loadInterview(); // sync back with server
+      await loadInterview();
     } finally {
       setSending(false);
+      textareaRef.current?.focus();
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
     }
   };
 
@@ -208,26 +220,36 @@ export default function InterviewChat() {
               </pre>
             </div>
           ) : (
-            <form
-              onSubmit={handleSend}
-              className="p-4 border-t border-slate-100 dark:border-slate-800 flex gap-2 bg-white dark:bg-slate-900"
-            >
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Type your answer..."
-                disabled={sending}
-                className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition text-sm"
-              />
-              <button
-                type="submit"
-                disabled={sending || !input.trim()}
-                className="btn-primary text-sm disabled:opacity-50"
-              >
-                Send
-              </button>
-            </form>
+            <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
+              {error && (
+                <div className="bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-300 px-3 py-2 rounded-lg mb-3 text-xs font-medium">
+                  {error}
+                </div>
+              )}
+              <div className="flex gap-2 items-end">
+                <textarea
+                  ref={textareaRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="Type your answer… (Enter to send, Shift+Enter for new line)"
+                  disabled={sending}
+                  rows={1}
+                  className="flex-1 resize-none px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition text-sm leading-relaxed"
+                />
+                <button
+                  type="button"
+                  onClick={handleSend}
+                  disabled={sending || !input.trim()}
+                  className="btn-primary text-sm disabled:opacity-50 shrink-0"
+                >
+                  {sending ? "Sending..." : "Send"}
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-2">
+                Press Enter to send · Shift + Enter for a new line
+              </p>
+            </div>
           )}
         </div>
       </div>
