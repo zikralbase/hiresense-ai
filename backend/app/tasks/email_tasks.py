@@ -40,3 +40,4 @@ def send_email_task(to_email: str, subject: str, body: str):
         server.starttls()
         server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
         server.send_message(msg)
+        
