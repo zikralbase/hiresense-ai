@@ -26,3 +26,6 @@ celery_app.conf.update(
     # Optional: route tasks to a queue
     task_default_queue="hiresense",
 )
+# Import task modules so Celery registers them when the worker starts.
+# These imports are load-bearing — removing them makes tasks unregistered.
+from app.tasks import email_tasks, resume_tasks  # noqa: F401
